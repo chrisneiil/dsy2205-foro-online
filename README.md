@@ -1,6 +1,6 @@
 # Nexo Foro en línea
 
-Aplicación Full Stack para la evaluación sumativa DSY2205, Experiencia 2. Continúa el foro de la Experiencia 1 con un frontend Angular y tres microservicios Spring Boot conectados a la misma base Oracle.
+Aplicación Full Stack para la evaluación sumativa DSY2205, Experiencia 3, semana 8. Continúa el foro de la Experiencia 2 e incorpora pruebas del frontend y análisis con SonarQube local.
 
 ## Componentes
 
@@ -29,11 +29,11 @@ El frontend separa páginas, modelos, clientes HTTP y estado. `UsersApi`, `Forum
 - Validar formularios y contraseña: entre 10 y 64 caracteres, mayúscula, minúscula, número y símbolo.
 - Adaptar la interfaz a móvil, tablet y escritorio mediante Bootstrap y estilos propios.
 
-La pantalla de recuperación de acceso informa que el restablecimiento automático no está habilitado; requiere configurar un canal de correo y un flujo seguro de recuperación.
+La recuperación de contraseña envía un enlace de un solo uso al correo registrado. El enlace vence en 15 minutos.
 
 ## Ejecutar localmente
 
-Se requiere JDK 17, Node.js 22.12 o superior, Oracle disponible y el archivo local de configuración. Ejecuta los scripts `database/01_schema.sql` y `database/02_seed.sql` una vez.
+Se requiere JDK 17, Node.js 22.12 o superior, Oracle disponible y el archivo local de configuración. En un esquema nuevo ejecuta `database/01_schema.sql`, `database/02_seed.sql` y `database/05_password_recovery.sql`. En un esquema existente aplica `05_password_recovery.sql` una sola vez para añadir la recuperación.
 
 1. Copia `local-oracle.properties.example` a `local-oracle.properties` y configura `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y `JWT_SECRET`. No compartas ese archivo.
 2. En una terminal, desde `users-service`, ejecuta `mvn spring-boot:run`.
@@ -47,6 +47,37 @@ npm start
 ```
 
 Abre `http://localhost:4200`. El proxy local conecta `/users/api`, `/forum/api` y `/admin/api` con los tres servicios. Para iniciar sesión, usa una cuenta existente en la base de datos o crea una desde el formulario de registro. La cuenta de administrador debe tener el rol `ADMIN` en Oracle.
+
+### Recuperar la contraseña
+
+Configura el servidor de correo en `local-oracle.properties` con las propiedades SMTP del ejemplo. Para enviar correos reales usa un servidor SMTP autenticado con STARTTLS, un remitente admitido por el proveedor y la URL HTTPS pública de Angular en `RECOVERY_FRONTEND_URL`. En Compose estas opciones se leen desde `.env`.
+
+Para la demostración local, abre [Mailpit](https://mailpit.ax/) con `mailpit.exe --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025`. Usa `SMTP_HOST=127.0.0.1`, `SMTP_PORT=1025`, `SMTP_AUTH=false`, `SMTP_STARTTLS=false` y `RECOVERY_FROM=nexo@example.test`. Reinicia `users-service`, solicita un enlace desde Angular y abre el correo de prueba en `http://127.0.0.1:8025`. Sigue el enlace, elige una contraseña e inicia sesión otra vez.
+
+### Conectar Oracle Cloud
+
+Con una instancia Autonomous disponible, descarga su Wallet y extráelo en una ruta local. Usa el alias de `tnsnames.ora` en `DB_URL`, por ejemplo `jdbc:oracle:thin:@nexoforo_low?TNS_ADMIN=C:/oracle/wallet/NEXOFORO`, y configura las credenciales del usuario de aplicación. Ejecuta los scripts en ese esquema y reinicia los tres servicios. Para Compose, coloca el Wallet en `wallet/` y usa `TNS_ADMIN=/app/wallet`. Los tres servicios incluyen el driver JDBC y Oracle PKI.
+
+## Pruebas unitarias y SonarQube local
+
+Las pruebas del frontend usan Karma y Jasmine. Ejecuta estas comprobaciones desde `frontend`:
+
+```powershell
+npm ci
+npm test
+npm run test:coverage
+```
+
+`npm test` mantiene Karma en modo de observación. `npm run test:coverage` ejecuta una sola pasada en Chrome sin interfaz, genera los reportes HTML y LCOV en `frontend/coverage/frontend`, y falla si la cobertura global queda bajo 80% en sentencias, ramas, funciones o líneas.
+
+Para revisar el análisis estático, inicia una instancia local de SonarQube Server en `http://localhost:9000` (sin Docker). El scanner de Sonar se instala junto con las dependencias de `npm ci`; la configuración lee `coverage/frontend/lcov.info`. En Windows, la versión actual de SonarQube Community Build requiere JDK 21 o 25. Después de ejecutar las pruebas con cobertura, configura el token en PowerShell y ejecuta el análisis:
+
+```powershell
+$env:SONAR_TOKEN = "tu-token-local"
+npm run sonar
+```
+
+El reporte de cobertura se genera antes del análisis; SonarQube no ejecuta las pruebas ni calcula la cobertura por sí mismo.
 
 ## Ejecutar con Docker
 

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../services/auth-store';
@@ -134,7 +134,7 @@ import { AuthStore } from '../services/auth-store';
     }
   `,
 })
-export class ProfilePage {
+export class ProfilePage implements OnInit {
   readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
   displayName = this.auth.currentUser()?.displayName ?? '';
@@ -144,7 +144,7 @@ export class ProfilePage {
   error = '';
   saving = false;
 
-  constructor() {
+  ngOnInit(): void {
     if (!this.auth.currentUser()) void this.router.navigate(['/login']);
   }
   initials(name: string): string {

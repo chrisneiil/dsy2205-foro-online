@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { AuthStore } from '../services/auth-store';
 
 @Component({
@@ -248,7 +249,7 @@ export class RegisterPage {
       ><span class="eyebrow">RECUPERAR ACCESO</span>
       <h2>¿Olvidaste tu contraseña?</h2>
       <p class="muted">
-        Ingresa el correo asociado a tu cuenta para solicitar ayuda al administrador.
+        Ingresa el correo asociado a tu cuenta para recibir un enlace de recuperación.
       </p>
       <form #form="ngForm" (ngSubmit)="submit()" novalidate>
         <label for="recover-email">Correo electrónico</label
@@ -259,6 +260,7 @@ export class RegisterPage {
           [(ngModel)]="email"
           required
           email
+          maxlength="120"
           autocomplete="email"
           placeholder="tu@correo.cl"
           #emailField="ngModel"
@@ -268,21 +270,131 @@ export class RegisterPage {
         }
         @if (sent) {
           <p class="success-alert" role="status">
-            La recuperación automática no está configurada. Solicita ayuda al administrador del
-            foro.
+            Si el correo está asociado a una cuenta activa, recibirás un enlace de recuperación.
           </p>
         }
-        <button class="button button-primary button-wide" type="submit" [disabled]="form.invalid">
-          Solicitar ayuda <span>→</span>
+        @if (error) {
+          <p class="form-alert" role="alert">{{ error }}</p>
+        }
+        <button class="button button-primary button-wide" type="submit" [disabled]="form.invalid || submitting">
+          Enviar enlace <span>→</span>
         </button>
       </form>
     </div>
   </section>`,
 })
 export class RecoverPage {
+  private readonly auth = inject(AuthStore);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   email = '';
   sent = false;
-  submit(): void {
-    this.sent = true;
+  error = '';
+  submitting = false;
+
+  async submit(): Promise<void> {
+    if (this.submitting) return;
+    this.sent = false;
+    this.error = '';
+    this.submitting = true;
+    try {
+      await this.auth.requestRecovery(this.email);
+      this.sent = true;
+    } catch (error) {
+      this.error = error instanceof HttpErrorResponse && error.status === 503
+        ? 'El correo de recuperación no está disponible en este momento.'
+        : this.auth.errorMessage(error);
+    } finally {
+      this.submitting = false;
+      this.changeDetector.markForCheck();
+    }
+  }
+}
+
+@Component({
+  standalone: true,
+  imports: [FormsModule, RouterLink],
+  template: `<section class="auth-layout">
+    <div class="auth-art">
+      <span class="eyebrow">ACCESO A NEXO</span>
+      <h1>Restablece tu contraseña</h1>
+      <div class="auth-art-orbit"><span>n</span><i>↗</i><b>●</b><em>◌</em></div>
+    </div>
+    <div class="auth-card">
+      <a class="back-link" routerLink="/login">← Volver a iniciar sesión</a>
+      <h2>Nueva contraseña</h2>
+      @if (saved) {
+        <p class="success-alert" role="status">Contraseña actualizada. Ya puedes iniciar sesión.</p>
+      } @else if (validLink) {
+        <p class="muted">Usa entre 10 y 64 caracteres, con mayúscula, minúscula, número y símbolo.</p>
+        <form (ngSubmit)="submit()" novalidate>
+          <label for="reset-password">Contraseña</label>
+          <input id="reset-password" name="password" type="password" [(ngModel)]="password"
+            required [pattern]="strongPassword" autocomplete="new-password" #passwordField="ngModel" />
+          @if (passwordField.invalid && passwordField.touched) {
+            <small class="field-error">La contraseña no cumple los requisitos.</small>
+          }
+          <label for="reset-confirm">Confirma la contraseña</label>
+          <input id="reset-confirm" name="confirm" type="password" [(ngModel)]="confirm"
+            required autocomplete="new-password" #confirmField="ngModel" />
+          @if (confirmField.touched && password !== confirm) {
+            <small class="field-error">Las contraseñas no coinciden.</small>
+          }
+          @if (error) {
+            <p class="form-alert" role="alert">{{ error }}</p>
+          }
+          <button class="button button-primary button-wide" type="submit"
+            [disabled]="!canSubmit">
+            Guardar contraseña
+          </button>
+        </form>
+      } @else {
+        <p class="form-alert" role="alert">El enlace venció, ya se usó o no es válido.</p>
+      }
+      @if (!saved) {
+        <a class="forgot-link" routerLink="/recover">Solicitar otro enlace</a>
+      }
+    </div>
+  </section>`,
+})
+export class ResetPasswordPage {
+  private readonly auth = inject(AuthStore);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly token = inject(ActivatedRoute).snapshot.fragment ?? '';
+  readonly strongPassword = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10,64}$/;
+  validLink = /^[A-Za-z0-9_-]{43}$/.test(this.token);
+  password = '';
+  confirm = '';
+  error = '';
+  saved = false;
+  submitting = false;
+
+  get canSubmit(): boolean {
+    return this.validLink && !this.submitting && this.password === this.confirm
+      && this.strongPassword.test(this.password);
+  }
+
+  async submit(): Promise<void> {
+    if (!this.canSubmit) return;
+    this.error = '';
+    if (new TextEncoder().encode(this.password).length > 72) {
+      this.error = 'La contraseña supera el límite de 72 bytes.';
+      return;
+    }
+    this.submitting = true;
+    try {
+      await this.auth.resetPassword(this.token, this.password);
+      this.password = '';
+      this.confirm = '';
+      this.saved = true;
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 400) {
+        this.validLink = false;
+      } else {
+        this.error = this.auth.errorMessage(error);
+      }
+    } finally {
+      this.submitting = false;
+      this.changeDetector.markForCheck();
+    }
   }
 }

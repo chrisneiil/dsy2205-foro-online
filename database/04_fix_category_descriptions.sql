@@ -1,0 +1,11 @@
+UPDATE FORUM_CATEGORIES
+SET DESCRIPTION = UNISTR('Control de versiones, despliegue e integraci\00F3n')
+WHERE NAME = 'DevOps y Git'
+  AND INSTR(DESCRIPTION, UNISTR('\00C3\00B3')) > 0;
+
+UPDATE FORUM_CATEGORIES
+SET DESCRIPTION = UNISTR('Preguntas generales de programaci\00F3n')
+WHERE NAME = 'Ayuda y consultas'
+  AND INSTR(DESCRIPTION, UNISTR('\00C3\00B3')) > 0;
+
+COMMIT;

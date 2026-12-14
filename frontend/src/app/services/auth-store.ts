@@ -73,6 +73,15 @@ export class AuthStore {
     this.users.set(await this.api.listUsers());
   }
 
+  requestRecovery(email: string): Promise<void> {
+    return this.api.requestRecovery(email.trim());
+  }
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    await this.api.resetPassword(token, password);
+    this.signOut();
+  }
+
   signOut(): void {
     this.tokenStore.clear();
     this.currentUser.set(null);

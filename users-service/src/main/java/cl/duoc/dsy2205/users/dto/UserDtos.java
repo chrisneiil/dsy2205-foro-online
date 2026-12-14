@@ -21,6 +21,13 @@ public final class UserDtos {
 
     public record LoginRequest(@NotBlank String username, @NotBlank String password) {}
 
+    public record RecoveryRequest(@NotBlank @Email @Size(max = 120) String email) {}
+
+    public record ResetPasswordRequest(
+        @NotBlank @Pattern(regexp = "[A-Za-z0-9_-]{43}") String token,
+        @NotBlank @Pattern(regexp = SECURE_PASSWORD) String password
+    ) {}
+
     public record UpdateRequest(
         @NotBlank @Email @Size(max = 120) String email,
         @NotBlank @Size(min = 2, max = 80) String displayName,

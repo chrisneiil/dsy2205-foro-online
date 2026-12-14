@@ -2,8 +2,11 @@ package cl.duoc.dsy2205.users.controller;
 
 import cl.duoc.dsy2205.users.dto.UserDtos.LoginRequest;
 import cl.duoc.dsy2205.users.dto.UserDtos.LoginResponse;
+import cl.duoc.dsy2205.users.dto.UserDtos.RecoveryRequest;
 import cl.duoc.dsy2205.users.dto.UserDtos.RegisterRequest;
+import cl.duoc.dsy2205.users.dto.UserDtos.ResetPasswordRequest;
 import cl.duoc.dsy2205.users.dto.UserDtos.UserResponse;
+import cl.duoc.dsy2205.users.service.PasswordRecoveryService;
 import cl.duoc.dsy2205.users.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,9 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/auth")
 public class AuthController {
     private final UserService service;
+    private final PasswordRecoveryService recovery;
 
-    public AuthController(UserService service) {
+    public AuthController(UserService service, PasswordRecoveryService recovery) {
         this.service = service;
+        this.recovery = recovery;
     }
 
     @PostMapping("/register")
@@ -33,6 +38,18 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         return service.login(request);
+    }
+
+    @PostMapping("/recover")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void recover(@Valid @RequestBody RecoveryRequest request) {
+        recovery.request(request.email());
+    }
+
+    @PostMapping("/reset-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        recovery.reset(request.token(), request.password());
     }
 
     @GetMapping("/me")

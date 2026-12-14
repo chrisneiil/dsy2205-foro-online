@@ -11,7 +11,7 @@
     "changeOrigin": true,
     "pathRewrite": { "^/forum": "" }
   },
-  "/admin": {
+  "/admin/api": {
     "target": "http://localhost:8083",
     "secure": false,
     "changeOrigin": true,

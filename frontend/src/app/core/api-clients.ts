@@ -36,6 +36,14 @@ export class UsersApi {
     return firstValueFrom(this.http.get<UserResponse>(`${usersApi}/auth/me`));
   }
 
+  requestRecovery(email: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`${usersApi}/auth/recover`, { email }));
+  }
+
+  resetPassword(token: string, password: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`${usersApi}/auth/reset-password`, { token, password }));
+  }
+
   updateUser(
     id: number,
     request: { email: string; displayName: string; password?: string },
