@@ -2,7 +2,9 @@
 
 ## Estado comprobado
 
-Las cuatro imágenes se construyeron en Docker. Los tres servicios se conectaron con Wallet a la base Oracle Autonomous **NEXOFOROS9** (Always Free, Oracle 19c, región Santiago). El esquema de aplicación tiene las cinco categorías y se migraron 10 usuarios, 7 temas y 9 comentarios. La aplicación completa pasó 36 comprobaciones de integración contra esta base, incluidas autenticación, moderación y recuperación de contraseña mediante Mailpit. Los registros temporales de las pruebas se eliminaron.
+Las cuatro imágenes se construyeron en Docker. Los tres servicios se conectaron con Wallet a la base Oracle Autonomous **NEXOFOROS9** (Always Free, Oracle 19c, región Santiago). El esquema de aplicación tiene las cinco categorías y se migraron 10 usuarios, 7 temas y 9 comentarios. La aplicación completa pasó 36 comprobaciones de integración en local y otras 36 en una instancia AWS Academy EC2 `t3.small`, incluidas autenticación, moderación y recuperación de contraseña mediante Mailpit. Los registros temporales de las pruebas se eliminaron.
+
+El 21 de diciembre de 2026 se verificó la URL pública `http://3.80.102.26`. La IP depende de la sesión del laboratorio AWS Academy y puede cambiar al detener y volver a iniciar la instancia. El sitio usa HTTP para la demostración académica; para cuentas reales se necesita dominio y HTTPS.
 
 ## Base de datos
 
@@ -27,13 +29,21 @@ Completa `cloud.env` con la cuenta de aplicación, un secreto JWT aleatorio de a
 
 ```sh
 docker compose --env-file cloud.env config --quiet
-docker compose --env-file cloud.env up -d --build --wait --wait-timeout 180
+docker compose --env-file cloud.env up -d --build --wait --wait-timeout 600
 docker compose --env-file cloud.env ps
 ```
 
 Publica el frontend mediante el puerto 80. Mantén 8081, 8082 y 8083 accesibles solo desde el servidor: Compose los enlaza a `127.0.0.1`. Nginx distribuye las solicitudes a `/users/api`, `/forum/api` y `/admin/api`; `/admin` sigue siendo una ruta de Angular. Para uso público con cuentas reales, configura un dominio y HTTPS mediante un proxy con certificado válido delante del puerto HTTP.
 
+En la instancia `t3.small` se construyeron las imágenes en el equipo local, se transfirieron con `docker save` y se cargaron con `docker load` para evitar construir Angular y Java con solo 2 GiB de RAM. La ejecución remota usa `docker compose -p fullstack3 -f docker-compose.yml -f docker-compose.demo-mail.yml --env-file cloud.env up -d --no-build --wait --wait-timeout 600`. El grupo de seguridad deja abierto HTTP 80 y restringe SSH 22 a la IP del equipo de trabajo. Compose mantiene las APIs enlazadas a `127.0.0.1`.
+
 Los servicios verifican su conexión con Oracle antes de iniciar el frontend. `SMTP_HEALTH_ENABLED=true` también exige que SMTP responda; úsalo con correo configurado en el servidor. En local puede ser `false` cuando la recuperación por correo no se está utilizando. Esto no simula envíos ni vuelve operativa una cuenta SMTP ausente.
+
+Para demostrar la recuperación sin una cuenta de correo real, usa `docker-compose.demo-mail.yml` junto con el archivo principal. Configura `SMTP_HOST=mailpit`, `SMTP_PORT=1025`, `SMTP_AUTH=false`, `SMTP_STARTTLS=false`, `SMTP_HEALTH_ENABLED=true`, `RECOVERY_FROM=nexo@example.test` y `RECOVERY_FRONTEND_URL` con la dirección del frontend. Mailpit captura los mensajes: **no los envía al buzón del destinatario**. Su interfaz queda enlazada solo a `127.0.0.1:8025` del servidor; se puede consultar mediante un túnel SSH, sin publicar el buzón en Internet.
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.demo-mail.yml --env-file cloud.env up -d --build --wait --wait-timeout 600
+```
 
 ## Comprobación del despliegue
 

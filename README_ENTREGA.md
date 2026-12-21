@@ -10,7 +10,7 @@ Nexo es un foro web adaptable conectado a tres microservicios Spring Boot y una 
 - `moderation-service`: consulta, ocultamiento y restauración de temas y comentarios para el rol `ADMIN`.
 - Scripts SQL, colección y entorno Postman, arquetipo Maven, Dockerfiles, Compose y configuración Nginx.
 - Pruebas de Angular con Karma y Jasmine; pruebas backend con JUnit, Mockito y Spring Security; JaCoCo y configuración para SonarQube local.
-- Procedimiento de despliegue con Docker y Oracle Autonomous en `DEPLOYMENT.md` y plantilla `cloud.env.example` sin credenciales.
+- Procedimiento de despliegue con Docker y Oracle Autonomous en `DEPLOYMENT.md`, plantilla `cloud.env.example` sin credenciales y opción de Mailpit privado para demostrar el correo.
 
 ## Arquitectura
 
@@ -28,9 +28,9 @@ Con los cuatro contenedores activos se aprobaron 36 comprobaciones HTTP contra O
 
 ## Alcance de la verificación
 
-La base `NEXOFOROS9` quedó disponible en Oracle Cloud. Se creó un usuario de aplicación independiente de `ADMIN`, se aplicaron los scripts SQL y se migraron 10 usuarios, 7 temas y 9 comentarios. La conexión mTLS con Wallet y la persistencia de los tres servicios se comprobaron mediante la prueba de integración. La URL pública de AWS se documentará al verificar un despliegue remoto.
+La base `NEXOFOROS9` quedó disponible en Oracle Cloud. Se creó un usuario de aplicación independiente de `ADMIN`, se aplicaron los scripts SQL y se migraron 10 usuarios, 7 temas y 9 comentarios. La conexión mTLS con Wallet y la persistencia de los tres servicios se comprobaron mediante la prueba de integración. El despliegue público en AWS Academy pasó otras 36 comprobaciones HTTP en `http://3.80.102.26` el 21 de diciembre de 2026. La IP puede cambiar al reiniciar el laboratorio.
 
-El restablecimiento por correo usa un enlace de un solo uso, con vigencia de 15 minutos. La demostración local usa Mailpit como buzón SMTP. Para entregar correos reales hay que configurar un servidor SMTP autenticado.
+El restablecimiento por correo usa un enlace de un solo uso, con vigencia de 15 minutos. Las demostraciones local y AWS usan Mailpit como buzón SMTP privado. Para entregar correos reales hay que configurar un servidor SMTP autenticado.
 
 ## Configuración sensible
 

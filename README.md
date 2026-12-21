@@ -111,7 +111,7 @@ docker compose up --build
 
 El frontend estará en `http://localhost`; puedes cambiar el puerto con `HTTP_PORT`. Los servicios quedan publicados solo en la interfaz local en `http://localhost:8081`, `http://localhost:8082` y `http://localhost:8083`. Para enviar solicitudes por Nginx, usa `/users/api`, `/forum/api` y `/admin/api`. El Wallet y `.env` se excluyen de Git y del paquete de entrega.
 
-Los controles de salud comprueban Oracle antes de arrancar Angular. El correo es opcional en local; para comprobar también SMTP configura `SMTP_HEALTH_ENABLED=true` junto con sus credenciales. El procedimiento para un servidor y Oracle Autonomous está en [DEPLOYMENT.md](DEPLOYMENT.md). La conexión con Oracle Cloud ya se verificó con 36 comprobaciones HTTP; la URL pública requiere verificar el servidor remoto.
+Los controles de salud comprueban Oracle antes de arrancar Angular. El correo es opcional en local; para comprobar también SMTP configura `SMTP_HEALTH_ENABLED=true` junto con sus credenciales. El procedimiento para un servidor y Oracle Autonomous está en [DEPLOYMENT.md](DEPLOYMENT.md). La conexión con Oracle Cloud se verificó con 36 comprobaciones HTTP locales y 36 adicionales desde la URL pública de AWS Academy.
 
 ## Entrega
 
