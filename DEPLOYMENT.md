@@ -13,6 +13,8 @@ Las cuatro imágenes se construyeron en Docker. La verificación de integración
 
 La conexión usa JDBC Thin con mTLS y Wallet, siguiendo la [documentación de Oracle](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/connect-jdbc-thin-wallet.html). Mantén la validación del certificado. En Linux los archivos del Wallet deben ser legibles por el usuario `spring` del contenedor; no los publiques ni les concedas permisos de escritura globales.
 
+Always Free permite un máximo de 30 sesiones simultáneas, según sus [restricciones de recursos](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/autonomous-always-free.html). Cada servicio usa como máximo cinco conexiones y mantiene una inactiva como mínimo: una instancia de cada servicio suma hasta 15 conexiones. Ajusta `DB_POOL_MAX_SIZE` y `DB_POOL_MIN_IDLE` al agregar réplicas u otros clientes para respetar el límite total.
+
 ## Configuración y arranque
 
 El servidor necesita Docker Engine con Compose, acceso saliente a Oracle y al servidor SMTP, y capacidad para construir Angular y tres aplicaciones Java. El despliegue conserva los datos en Oracle; recrear los contenedores no reinicia el esquema.
