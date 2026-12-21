@@ -2,14 +2,14 @@
 
 ## Estado comprobado
 
-Las cuatro imágenes se construyeron en Docker. La verificación de integración utiliza Oracle XE local; no acredita una conexión con Oracle Cloud. El aprovisionamiento anterior de Autonomous falló por falta de capacidad. Hace falta una instancia disponible, sus credenciales y su Wallet para verificar la conexión remota y publicar una URL real.
+Las cuatro imágenes se construyeron en Docker. Los tres servicios se conectaron con Wallet a la base Oracle Autonomous **NEXOFOROS9** (Always Free, Oracle 19c, región Santiago). El esquema de aplicación tiene las cinco categorías y se migraron 10 usuarios, 7 temas y 9 comentarios. La aplicación completa pasó 36 comprobaciones de integración contra esta base, incluidas autenticación, moderación y recuperación de contraseña mediante Mailpit. Los registros temporales de las pruebas se eliminaron.
 
 ## Base de datos
 
-1. En Oracle Cloud, espera que Autonomous figure como disponible. Descarga el Wallet desde **Database connection** y extráelo en `wallet/`, fuera del control de versiones.
+1. En Oracle Cloud, comprueba que `NEXOFOROS9` figure como disponible. Descarga su Wallet desde **Database connection** y extráelo en `wallet/`, fuera del control de versiones.
 2. Crea un usuario de aplicación con cuota de almacenamiento y permisos `CREATE SESSION`, `CREATE TABLE` y `CREATE SEQUENCE`. Usa esa cuenta para los servicios; reserva `ADMIN` para administrar la base.
 3. En el esquema nuevo ejecuta, en orden, `database/01_schema.sql`, `database/02_seed.sql` y `database/05_password_recovery.sql`. El último script se aplica una sola vez. Un esquema existente solo necesita las migraciones que aún no tenga.
-4. Copia el alias real de `wallet/tnsnames.ora` a `DB_URL`. Dentro de Docker la ruta es `/app/wallet`, con independencia de la ubicación del proyecto en el equipo anfitrión.
+4. Usa el alias `nexoforos9_low` de `wallet/tnsnames.ora` en `DB_URL`. Dentro de Docker la ruta es `/app/wallet`, con independencia de la ubicación del proyecto en el equipo anfitrión.
 
 La conexión usa JDBC Thin con mTLS y Wallet, siguiendo la [documentación de Oracle](https://docs.oracle.com/en/cloud/paas/autonomous-database/serverless/adbsb/connect-jdbc-thin-wallet.html). Mantén la validación del certificado. En Linux los archivos del Wallet deben ser legibles por el usuario `spring` del contenedor; no los publiques ni les concedas permisos de escritura globales.
 

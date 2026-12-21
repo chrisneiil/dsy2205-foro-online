@@ -22,13 +22,13 @@ Sigue las instrucciones del [README](README.md) para iniciar Oracle, los tres mi
 
 En la revisión final pasaron 90 pruebas de Angular. SonarQube registró 92,8 % de cobertura y un Quality Gate aprobado. Con Oracle XE se comprobó el inicio de sesión administrativo, el ocultamiento y la restauración de una conversación desde Angular, y el restablecimiento de contraseña con un correo capturado en Mailpit.
 
-La ampliación backend incorpora 32 pruebas aprobadas. SonarQube registró 98,5 % de cobertura en usuarios, 97,8 % en foro y 97,9 % en moderación. Maven falla si cualquier servicio queda bajo 80 % de líneas o de ramas. Las cuatro imágenes Docker se construyeron y se conectaron con Oracle XE; la verificación local no acredita un despliegue público.
+La ampliación backend incorpora 32 pruebas aprobadas. SonarQube registró 98,5 % de cobertura en usuarios, 97,8 % en foro y 97,9 % en moderación. Maven falla si cualquier servicio queda bajo 80 % de líneas o de ramas. Las cuatro imágenes Docker se construyeron y los servicios se conectaron tanto con Oracle XE como con Oracle Autonomous.
 
-Con los cuatro contenedores activos se aprobaron 36 comprobaciones HTTP: rutas de Angular, registro, acceso, perfil, categorías, búsqueda y reporte, publicaciones y comentarios, rechazo de operaciones sin permisos, ocultamiento y restauración, correo de recuperación en Mailpit, cambio de contraseña y rechazo del enlace ya consumido. Las cuentas y publicaciones temporales se retiraron al terminar.
+Con los cuatro contenedores activos se aprobaron 36 comprobaciones HTTP contra Oracle XE y otras 36 contra Oracle Autonomous: rutas de Angular, registro, acceso, perfil, categorías, búsqueda y reporte, publicaciones y comentarios, rechazo de operaciones sin permisos, ocultamiento y restauración, correo de recuperación en Mailpit, cambio de contraseña y rechazo del enlace ya consumido. Las cuentas y publicaciones temporales se retiraron al terminar.
 
 ## Alcance de la verificación
 
-El aprovisionamiento de la base Autonomous informó falta de capacidad en la región. La conexión con Oracle Cloud sigue pendiente de validación. El README explica cómo conectar los tres servicios cuando la instancia y su Wallet estén disponibles.
+La base `NEXOFOROS9` quedó disponible en Oracle Cloud. Se creó un usuario de aplicación independiente de `ADMIN`, se aplicaron los scripts SQL y se migraron 10 usuarios, 7 temas y 9 comentarios. La conexión mTLS con Wallet y la persistencia de los tres servicios se comprobaron mediante la prueba de integración. La URL pública de AWS se documentará al verificar un despliegue remoto.
 
 El restablecimiento por correo usa un enlace de un solo uso, con vigencia de 15 minutos. La demostración local usa Mailpit como buzón SMTP. Para entregar correos reales hay que configurar un servidor SMTP autenticado.
 

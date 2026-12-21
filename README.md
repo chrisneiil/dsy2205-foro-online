@@ -56,7 +56,7 @@ Para la demostración local, abre [Mailpit](https://mailpit.ax/) con `mailpit.ex
 
 ### Conectar Oracle Cloud
 
-Con una instancia Autonomous disponible, descarga su Wallet y extráelo en una ruta local. Usa el alias de `tnsnames.ora` en `DB_URL`, por ejemplo `jdbc:oracle:thin:@nexoforo_low?TNS_ADMIN=C:/oracle/wallet/NEXOFORO`, y configura las credenciales del usuario de aplicación. Ejecuta los scripts en ese esquema y reinicia los tres servicios. Para Compose, coloca el Wallet en `wallet/` y usa `TNS_ADMIN=/app/wallet`. Los tres servicios incluyen el driver JDBC y Oracle PKI.
+La instancia Autonomous `NEXOFOROS9` está disponible y se verificó con los tres servicios. Descarga su Wallet y extráelo en una ruta local. Usa el alias de `tnsnames.ora` en `DB_URL`, por ejemplo `jdbc:oracle:thin:@nexoforos9_low?TNS_ADMIN=C:/oracle/wallet/NEXOFOROS9`, y configura las credenciales del usuario de aplicación. El esquema ya se preparó en la instancia usada para esta evaluación; al desplegar en otra, ejecuta los scripts SQL en ese esquema. Para Compose, coloca el Wallet en `wallet/` y usa `TNS_ADMIN=/app/wallet`. Los tres servicios incluyen el driver JDBC y Oracle PKI.
 
 ## Pruebas unitarias y SonarQube local
 
@@ -111,7 +111,7 @@ docker compose up --build
 
 El frontend estará en `http://localhost`; puedes cambiar el puerto con `HTTP_PORT`. Los servicios quedan publicados solo en la interfaz local en `http://localhost:8081`, `http://localhost:8082` y `http://localhost:8083`. Para enviar solicitudes por Nginx, usa `/users/api`, `/forum/api` y `/admin/api`. El Wallet y `.env` se excluyen de Git y del paquete de entrega.
 
-Los controles de salud comprueban Oracle antes de arrancar Angular. El correo es opcional en local; para comprobar también SMTP configura `SMTP_HEALTH_ENABLED=true` junto con sus credenciales. El procedimiento para un servidor y Oracle Autonomous está en [DEPLOYMENT.md](DEPLOYMENT.md). La conexión con Oracle Cloud y la URL pública requieren verificación en recursos remotos disponibles.
+Los controles de salud comprueban Oracle antes de arrancar Angular. El correo es opcional en local; para comprobar también SMTP configura `SMTP_HEALTH_ENABLED=true` junto con sus credenciales. El procedimiento para un servidor y Oracle Autonomous está en [DEPLOYMENT.md](DEPLOYMENT.md). La conexión con Oracle Cloud ya se verificó con 36 comprobaciones HTTP; la URL pública requiere verificar el servidor remoto.
 
 ## Entrega
 
