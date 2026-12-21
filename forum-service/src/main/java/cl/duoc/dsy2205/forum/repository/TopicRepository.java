@@ -11,7 +11,7 @@ public interface TopicRepository extends JpaRepository<Topic,Long>{
         "from Topic t join t.category c join t.author u left join ForumComment cm on cm.topic=t and cm.status='ACTIVE' " +
         "where t.status='ACTIVE' and (:term is null or lower(t.title) like lower(concat(concat('%',:term),'%'))) " +
         "and (:categoryId is null or c.id=:categoryId) and (:authorId is null or u.id=:authorId) " +
-        "group by t.id,t.title,c.name,u.displayName,t.createdAt order by t.createdAt desc")
+        "group by t.id,t.title,c.name,u.username,t.createdAt order by t.createdAt desc")
     List<TopicSearchRow> search(@Param("term") String term,@Param("categoryId") Long categoryId,@Param("authorId") Long authorId);
     List<Topic> findByStatusOrderByCreatedAtDesc(String status);
     interface TopicSearchRow { Long getId(); String getTitle(); String getCategory(); String getAuthor(); java.time.LocalDateTime getCreatedAt(); Long getCommentCount(); }

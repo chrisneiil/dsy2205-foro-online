@@ -31,6 +31,9 @@ spring:
       hibernate:
         format_sql: true
 management:
+  health:
+    mail:
+      enabled: ${SMTP_HEALTH_ENABLED:false}
   endpoints:
     web:
       exposure:

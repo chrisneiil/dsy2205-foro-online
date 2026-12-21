@@ -9,6 +9,11 @@
 local-oracle.properties
 .cloud-secrets.properties
 wallet/
+.sonar/
+cloud.env
+EFT_S9_*.zip
+/docs/
+/frontend/.angular/
 Wallet_*.zip
 entrega-foro-dsy2205.zip
 Exp2_S5_Crhistopher_Adasme_Cortes*.zip

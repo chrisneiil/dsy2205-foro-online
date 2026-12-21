@@ -1,6 +1,6 @@
 # Nexo Foro en línea
 
-Aplicación Full Stack para la evaluación sumativa DSY2205, Experiencia 3, semana 8. Continúa el foro de la Experiencia 2 e incorpora pruebas del frontend y análisis con SonarQube local.
+Aplicación Full Stack para DSY2205, evaluación final de la semana 9. Continúa Nexo Foro e incorpora pruebas del frontend y de los tres servicios backend, análisis con SonarQube y despliegue mediante Docker.
 
 ## Componentes
 
@@ -79,6 +79,26 @@ npm run sonar
 
 El reporte de cobertura se genera antes del análisis; SonarQube no ejecuta las pruebas ni calcula la cobertura por sí mismo.
 
+### Backend
+
+Desde la raíz del proyecto, ejecuta cada servicio con Maven:
+
+```powershell
+mvn.cmd -B -ntp -f users-service/pom.xml clean verify
+mvn.cmd -B -ntp -f forum-service/pom.xml clean verify
+mvn.cmd -B -ntp -f moderation-service/pom.xml clean verify
+```
+
+También puedes ejecutar `scripts/Test-Backend.ps1` para revisar los tres servicios. Cada compilación exige al menos 80 % de líneas y 80 % de ramas con JaCoCo, sin exclusiones de cobertura. Los informes HTML y XML quedan en `SERVICIO/target/site/jacoco/`. Las pruebas cubren reglas de negocio, controladores HTTP, validaciones, autorización por roles, emisión y lectura de JWT y recuperación de contraseña. El repositorio JDBC de recuperación se prueba con H2; la integración real se comprueba contra Oracle.
+
+Con SonarQube iniciado y `SONAR_TOKEN` definido, ejecuta `scripts/Test-Backend.ps1 -Sonar`. El análisis importa JaCoCo y los resultados de JUnit en tres proyectos separados: `nexo-foro-users-service`, `nexo-foro-forum-service` y `nexo-foro-moderation-service`. También puedes analizar un servicio después de `verify`:
+
+```powershell
+mvn.cmd -B -ntp -f users-service/pom.xml org.sonarsource.scanner.maven:sonar-maven-plugin:5.5.0.6356:sonar
+```
+
+La revisión registró 32 pruebas backend aprobadas. SonarQube mostró 98,5 % de cobertura en usuarios, 97,8 % en foro y 97,9 % en moderación; las ramas alcanzaron 100 % en los tres proyectos. Estos valores corresponden a la revisión y se recalculan al ejecutar los análisis.
+
 ## Ejecutar con Docker
 
 1. Copia `.env.example` a `.env` y define `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y un `JWT_SECRET` propio de al menos 32 bytes.
@@ -89,7 +109,9 @@ El reporte de cobertura se genera antes del análisis; SonarQube no ejecuta las 
 docker compose up --build
 ```
 
-El frontend estará en `http://localhost`; los servicios también quedan publicados en `http://localhost:8081`, `http://localhost:8082` y `http://localhost:8083`. Para enviar solicitudes por Nginx, usa `/users/api`, `/forum/api` y `/admin/api`. El Wallet y `.env` se excluyen de Git y del paquete de entrega.
+El frontend estará en `http://localhost`; puedes cambiar el puerto con `HTTP_PORT`. Los servicios quedan publicados solo en la interfaz local en `http://localhost:8081`, `http://localhost:8082` y `http://localhost:8083`. Para enviar solicitudes por Nginx, usa `/users/api`, `/forum/api` y `/admin/api`. El Wallet y `.env` se excluyen de Git y del paquete de entrega.
+
+Los controles de salud comprueban Oracle antes de arrancar Angular. El correo es opcional en local; para comprobar también SMTP configura `SMTP_HEALTH_ENABLED=true` junto con sus credenciales. El procedimiento para un servidor y Oracle Autonomous está en [DEPLOYMENT.md](DEPLOYMENT.md). La conexión con Oracle Cloud y la URL pública requieren verificación en recursos remotos disponibles.
 
 ## Entrega
 
